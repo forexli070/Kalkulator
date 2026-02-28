@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Pro Maksimal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: #0f172a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0; }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+        .btn { padding: 1.2rem; border-radius: 1rem; font-weight: bold; transition: all 0.2s; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; outline: none; }
+        .btn:active { transform: scale(0.92); opacity: 0.8; }
+        .btn-num { background: #334155; color: white; }
+        .btn-num:hover { background: #475569; }
+        .btn-op { background: #1e293b; color: #60a5fa; }
+        .btn-op:hover { background: #334155; }
+        .btn-act { background: #dc2626; color: white; }
+        .btn-act:hover { background: #ef4444; }
+        .btn-equal { background: #2563eb; color: white; grid-column: span 2; }
+        .btn-equal:hover { background: #3b82f6; }
+        .btn-spec { background: #1e293b; color: #fbbf24; }
+        .btn-spec:hover { background: #334155; }
+        .hidden-section { display: none !important; }
+        
+        /* Custom Scrollbar */
+        #user-list::-webkit-scrollbar { width: 5px; }
+        #user-list::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- Auth Container -->
+    <div id="auth-container" class="w-full max-w-sm p-8 glass rounded-[2rem] mx-4">
+        <div id="login-form">
+            <h2 class="text-3xl font-bold mb-2 text-white text-center">Masuk</h2>
+            <p class="text-gray-400 text-center mb-8 text-sm">Gunakan akun Anda</p>
+            <input type="text" id="login-user" placeholder="Nama Pengguna" class="w-full bg-slate-800/50 border border-white/10 p-4 rounded-xl text-white mb-4 focus:ring-2 focus:ring-blue-500 outline-none">
+            <input type="password" id="login-pass" placeholder="Kata Sandi" class="w-full bg-slate-800/50 border border-white/10 p-4 rounded-xl text-white mb-6 focus:ring-2 focus:ring-blue-500 outline-none">
+            <button onclick="handleLogin()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-4 rounded-xl font-bold transition">LOGIN</button>
+            <p class="mt-6 text-center text-gray-400 text-sm">Belum punya akun? <a href="#" onclick="toggleAuth(false)" class="text-blue-400 font-semibold">Daftar</a></p>
+        </div>
+
+        <div id="register-form" class="hidden-section">
+            <h2 class="text-3xl font-bold mb-2 text-white text-center">Daftar</h2>
+            <p class="text-gray-400 text-center mb-8 text-sm">Buat akun baru gratis</p>
+            <input type="text" id="reg-user" placeholder="Nama Pengguna Baru" class="w-full bg-slate-800/50 border border-white/10 p-4 rounded-xl text-white mb-4 focus:ring-2 focus:ring-green-500 outline-none">
+            <input type="password" id="reg-pass" placeholder="Kata Sandi" class="w-full bg-slate-800/50 border border-white/10 p-4 rounded-xl text-white mb-6 focus:ring-2 focus:ring-green-500 outline-none">
+            <button onclick="handleRegister()" class="w-full bg-green-600 hover:bg-green-500 text-white py-4 rounded-xl font-bold transition">DAFTAR SEKARANG</button>
+            <p class="mt-6 text-center text-gray-400 text-sm">Sudah punya akun? <a href="#" onclick="toggleAuth(true)" class="text-green-400 font-semibold">Login</a></p>
+        </div>
+    </div>
+
+    <!-- Main Calculator App -->
+    <div id="main-app" class="hidden-section w-full max-w-sm p-6 glass rounded-[2.5rem] mx-4">
+        <div class="flex justify-between items-center mb-6 px-2">
+            <div class="flex flex-col">
+                <span id="user-role-badge" class="text-[10px] font-black uppercase tracking-tighter text-blue-400 mb-0.5">MEMBER</span>
+                <span id="user-info" class="text-white font-bold text-lg leading-none">User</span>
+            </div>
+            <div class="flex gap-4">
+                <button id="admin-btn" onclick="openAdmin()" class="hidden-section text-amber-500 hover:text-amber-400 transition text-xl"><i class="fas fa-crown"></i></button>
+                <button onclick="handleLogout()" class="text-red-500 hover:text-red-400 transition text-xl"><i class="fas fa-power-off"></i></button>
+            </div>
+        </div>
+
+        <!-- Display Area -->
+        <div class="bg-black/40 p-6 rounded-3xl mb-6 text-right border border-white/5">
+            <div id="calc-history" class="text-gray-500 text-xs h-5 overflow-hidden mb-1 font-mono"></div>
+            <div id="calc-display" class="text-white text-5xl font-light truncate py-1">0</div>
+        </div>
+
+        <!-- Button Grid -->
+        <div class="grid grid-cols-4 gap-3">
+            <!-- Baris 1 -->
+            <button onclick="clearCalc()" class="btn btn-act">AC</button>
+            <button onclick="appendOp('**')" class="btn btn-spec">xʸ</button>
+            <button onclick="appendOp('Math.sqrt(')" class="btn btn-spec">√</button>
+            <button onclick="appendOp('/')" class="btn btn-op">÷</button>
+            
+            <!-- Baris 2 -->
+            <button onclick="appendNum('7')" class="btn btn-num">7</button>
+            <button onclick="appendNum('8')" class="btn btn-num">8</button>
+            <button onclick="appendNum('9')" class="btn btn-num">9</button>
+            <button onclick="appendOp('*')" class="btn btn-op">×</button>
+            
+            <!-- Baris 3 -->
+            <button onclick="appendNum('4')" class="btn btn-num">4</button>
+            <button onclick="appendNum('5')" class="btn btn-num">5</button>
+            <button onclick="appendNum('6')" class="btn btn-num">6</button>
+            <button onclick="appendOp('-')" class="btn btn-op">-</button>
+            
+            <!-- Baris 4 -->
+            <button onclick="appendNum('1')" class="btn btn-num">1</button>
+            <button onclick="appendNum('2')" class="btn btn-num">2</button>
+            <button onclick="appendNum('3')" class="btn btn-num">3</button>
+            <button onclick="appendOp('+')" class="btn btn-op">+</button>
+            
+            <!-- Baris 5 -->
+            <button onclick="appendNum('x')" class="btn btn-spec italic font-serif">x</button>
+            <button onclick="appendNum('0')" class="btn btn-num">0</button>
+            <button onclick="appendNum('.')" class="btn btn-num">.</button>
+            <button onclick="appendOp('**2')" class="btn btn-spec">x²</button>
+            
+            <!-- Baris 6 -->
+            <button onclick="appendNum('(')" class="btn btn-num text-sm opacity-60">(</button>
+            <button onclick="appendNum(')')" class="btn btn-num text-sm opacity-60">)</button>
+            <button onclick="calculate()" class="btn btn-equal">SAMADENGAN</button>
+        </div>
+    </div>
+
+    <!-- admin panel -->
+    <div id="admin-modal" class="hidden-section fixed inset-0 bg-black/90 flex items-center justify-center p-6 z-50">
+        <div class="glass w-full max-w-sm rounded-3xl p-8 border-amber-500/20">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-amber-500 tracking-tight">MANAJEMEN USER</h3>
+                <button onclick="closeAdmin()" class="text-gray-400 hover:text-white transition"><i class="fas fa-times-circle text-2xl"></i></button>
+            </div>
+            <div id="user-list" class="space-y-3 max-h-80 overflow-y-auto pr-2">
+                <!-- User items dynamic -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA & AUTH ---
+        const ADMIN_CORE = { u: "Rizkyadmin", p: "Rizkyadmin@.89" };
+        let users = JSON.parse(localStorage.getItem('calc_master_db')) || [];
+        let currentUser = null;
+
+        // Inisialisasi Admin Utama Otomatis
+        if (!users.find(u => u.username === ADMIN_CORE.u)) {
+            users.push({ username: ADMIN_CORE.u, password: ADMIN_CORE.p, role: 'admin' });
+            localStorage.setItem('calc_master_db', JSON.stringify(users));
+        }
+
+        function toggleAuth(showLogin) {
+            document.getElementById('login-form').classList.toggle('hidden-section', !showLogin);
+            document.getElementById('register-form').classList.toggle('hidden-section', showLogin);
+        }
+
+        function handleRegister() {
+            const u = document.getElementById('reg-user').value.trim();
+            const p = document.getElementById('reg-pass').value.trim();
+            if(!u || !p) return alert("Harap isi semua kolom!");
+            if(users.find(x => x.username === u)) return alert("Nama sudah terpakai!");
+            
+            users.push({ username: u, password: p, role: 'user' });
+            localStorage.setItem('calc_master_db', JSON.stringify(users));
+            
+            // Redirect langsung ke login
+            document.getElementById('reg-user').value = '';
+            document.getElementById('reg-pass').value = '';
+            toggleAuth(true);
+            alert("Berhasil Daftar! Silakan Login.");
+        }
+
+        function handleLogin() {
+            const u = document.getElementById('login-user').value.trim();
+            const p = document.getElementById('login-pass').value.trim();
+            const found = users.find(x => x.username === u && x.password === p);
+            if (found) { 
+                currentUser = found; 
+                launchDashboard(); 
+            } else {
+                alert("Username atau Password salah!");
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById('main-app').classList.add('hidden-section');
+            document.getElementById('auth-container').classList.remove('hidden-section');
+            document.getElementById('login-user').value = '';
+            document.getElementById('login-pass').value = '';
+        }
+
+        function launchDashboard() {
+            document.getElementById('auth-container').classList.add('hidden-section');
+            document.getElementById('main-app').classList.remove('hidden-section');
+            document.getElementById('user-info').innerText = currentUser.username;
+            document.getElementById('user-role-badge').innerText = currentUser.role;
+            
+            if (currentUser.role === 'admin') {
+                document.getElementById('admin-btn').classList.remove('hidden-section');
+            } else {
+                document.getElementById('admin-btn').classList.add('hidden-section');
+            }
+            clearCalc();
+        }
+
+        // --- ADMIN PANEL ---
+        function openAdmin() {
+            const container = document.getElementById('user-list');
+            container.innerHTML = '';
+            users.forEach(u => {
+                if(u.username === currentUser.username) return;
+                const card = document.createElement('div');
+                card.className = 'flex justify-between items-center p-4 bg-white/5 rounded-2xl border border-white/5 transition hover:bg-white/10';
+                card.innerHTML = `
+                    <div class="flex flex-col">
+                        <span class="text-white font-bold text-sm">${u.username}</span>
+                        <span class="text-[9px] text-gray-500 uppercase font-black">${u.role}</span>
+                    </div>
+                    ${u.role === 'user' ? 
+                        `<button onclick="makeAdmin('${u.username}')" class="bg-amber-600 hover:bg-amber-500 text-white text-[10px] px-3 py-1.5 rounded-lg font-bold transition">PROMOTE</button>` 
+                        : `<span class="text-amber-500"><i class="fas fa-shield-alt"></i></span>`
+                    }
+                `;
+                container.appendChild(card);
+            });
+            document.getElementById('admin-modal').classList.remove('hidden-section');
+        }
+
+        function closeAdmin() { document.getElementById('admin-modal').classList.add('hidden-section'); }
+
+        function makeAdmin(targetName) {
+            users = users.map(u => u.username === targetName ? {...u, role: 'admin'} : u);
+            localStorage.setItem('calc_master_db', JSON.stringify(users));
+            openAdmin();
+        }
+
+        // --- CALCULATOR ENGINE ---
+        let expression = '';
+
+        function updateDisplay() {
+            const visual = expression
+                .replace(/\*\*/g, '^')
+                .replace(/Math\.sqrt\(/g, '√(');
+            
+            document.getElementById('calc-display').innerText = visual || '0';
+            document.getElementById('calc-history').innerText = visual;
+        }
+
+        function appendNum(v) {
+            if(expression === 'Error') expression = '';
+            expression += v;
+            updateDisplay();
+        }
+
+        function appendOp(o) {
+            if(expression === 'Error') expression = '';
+            // Jangan double operator
+            if (['+','-','*','/'].includes(o) && ['+','-','*','/'].includes(expression.slice(-1))) {
+                expression = expression.slice(0,-1) + o;
+            } else {
+                expression += o;
+            }
+            updateDisplay();
+        }
+
+        function clearCalc() {
+            expression = '';
+            updateDisplay();
+        }
+
+        function calculate() {
+            try {
+                if(!expression) return;
+                
+                // Mencegah perhitungan jika ada variabel x (karena butuh nilai x)
+                if(expression.includes('x')) {
+                    alert("Aljabar: Masukkan nilai x untuk menghitung!");
+                    return;
+                }
+
+                // Autoclose kurung jika user lupa
+                let evalStr = expression;
+                const openP = (evalStr.match(/\(/g) || []).length;
+                const closeP = (evalStr.match(/\)/g) || []).length;
+                for(let i=0; i < (openP - closeP); i++) evalStr += ')';
+
+                // Evaluasi aman
+                const result = Function('"use strict"; return (' + evalStr + ')')();
+                
+                // Format hasil: batasi desimal jika terlalu panjang
+                if (result === Infinity || isNaN(result)) throw new Error();
+                
+                expression = Number.isInteger(result) ? result.toString() : parseFloat(result.toFixed(8)).toString();
+                updateDisplay();
+            } catch (e) {
+                expression = 'Error';
+                updateDisplay();
+                setTimeout(clearCalc, 1500);
+            }
+        }
+    </script>
+</body>
+</html>
